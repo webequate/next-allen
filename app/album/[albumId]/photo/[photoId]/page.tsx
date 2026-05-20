@@ -4,7 +4,6 @@ import basics from "@/data/basics.json";
 import albums from "@/data/photos.json";
 import Header from "@/components/Header";
 import PhotoHeader from "@/components/PhotoHeader";
-import Image from "next/image";
 import Footer from "@/components/Footer";
 import Link from "next/link";
 import { FaReply } from "react-icons/fa";
@@ -69,14 +68,10 @@ const PhotoPage = async ({ params }: PhotoPageProps) => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Image
+            <img
               src={`/img/photos/${albumId}/${photo.file}`}
               alt={photo.caption}
-              width={800}
-              height={600}
-              sizes="100vw"
-              priority
-              className="ring-1 ring-dark-3 dark:ring-light-3 object-contain w-auto h-auto max-w-full"
+              className="ring-1 ring-dark-3 dark:ring-light-3 max-w-full h-auto"
             />
           </a>
         </div>
