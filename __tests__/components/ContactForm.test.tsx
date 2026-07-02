@@ -1,7 +1,31 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { forwardRef, useEffect, useImperativeHandle } from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ContactForm from "@/components/ContactForm";
+
+type MockTurnstileProps = {
+  onSuccess?: (token: string) => void;
+};
+
+// Simulates the always-pass Cloudflare test site key: verifies once on mount,
+// then re-verifies whenever the widget is reset (as the real widget does).
+vi.mock("@marsidev/react-turnstile", () => ({
+  Turnstile: forwardRef<{ reset: () => void }, MockTurnstileProps>(
+    function MockTurnstile(props, ref) {
+      useImperativeHandle(ref, () => ({
+        reset: () =>
+          Promise.resolve().then(() =>
+            props.onSuccess?.("test-turnstile-token")
+          ),
+      }));
+      useEffect(() => {
+        props.onSuccess?.("test-turnstile-token");
+      }, []);
+      return <div data-testid="turnstile" />;
+    }
+  ),
+}));
 
 describe("ContactForm", () => {
   let mockFetch: ReturnType<typeof vi.fn>;
@@ -159,6 +183,7 @@ describe("ContactForm", () => {
     expect(body.name).toBe("Bob");
     expect(body.email).toBe("bob@example.com");
     expect(body.website).toBe(""); // honeypot should be empty
+    expect(body.turnstileToken).toBe("test-turnstile-token");
   });
 
   it("re-enables the button after submission completes", async () => {

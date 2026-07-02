@@ -1,7 +1,8 @@
 // components/ContactForm.tsx
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Turnstile, TurnstileInstance } from "@marsidev/react-turnstile";
 import { ContactForm as ContactFormData } from "@/interfaces/ContactForm";
 import FormInput from "@/components/FormInput";
 
@@ -19,6 +20,8 @@ const ContactForm: React.FC = () => {
     type: "success" | "error" | null;
     message: string;
   }>({ type: null, message: "" });
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileInstance>(null);
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -36,7 +39,7 @@ const ContactForm: React.FC = () => {
       const response = await fetch("/api/send-email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, turnstileToken }),
       });
 
       const result = await response.json();
@@ -60,6 +63,8 @@ const ContactForm: React.FC = () => {
       });
     } finally {
       setIsSubmitting(false);
+      turnstileRef.current?.reset();
+      setTurnstileToken(null);
     }
   };
 
@@ -145,11 +150,22 @@ const ContactForm: React.FC = () => {
           />
         </div>
 
+        <div className="mb-4">
+          <Turnstile
+            ref={turnstileRef}
+            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
+            onSuccess={setTurnstileToken}
+            onExpire={() => setTurnstileToken(null)}
+            onError={() => setTurnstileToken(null)}
+            options={{ theme: "auto", appearance: "interaction-only" }}
+          />
+        </div>
+
         <div>
           <button
             type="submit"
             aria-label="Send Message"
-            disabled={isSubmitting}
+            disabled={isSubmitting || !turnstileToken}
             className="text-light-1 dark:text-light-1 bg-accent-dark dark:bg-accent-dark hover:bg-accent-light dark:hover:bg-accent-light disabled:bg-gray-400 disabled:hover:bg-gray-400 font-general-medium flex justify-center items-center w-40 sm:w-40 mb-6 sm:mb-0 text-lg py-2.5 sm:py-3 rounded-lg transition duration-300"
           >
             <span className="text-sm sm:text-lg">

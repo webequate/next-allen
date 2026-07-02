@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { POST } from "@/app/api/send-email/route";
 
 // ── mock sendContactEmail so tests don't hit real SMTP ────────────────────────
@@ -27,13 +27,25 @@ const validBody = {
   subject: "Hello",
   message: "Test message",
   website: "",
+  turnstileToken: "test-token",
 };
 
 // ── tests ─────────────────────────────────────────────────────────────────────
 
 describe("POST /api/send-email", () => {
+  let mockFetch: ReturnType<typeof vi.fn>;
+
   beforeEach(() => {
     mockSendContactEmail.mockClear();
+    // Stub the Cloudflare siteverify call; individual tests override as needed.
+    mockFetch = vi.fn().mockResolvedValue({
+      json: async () => ({ success: true }),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   describe("honeypot", () => {
@@ -47,6 +59,34 @@ describe("POST /api/send-email", () => {
     it("does NOT call sendContactEmail when the honeypot is filled", async () => {
       await POST(makeRequest({ ...validBody, website: "filled" }));
       expect(mockSendContactEmail).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("turnstile", () => {
+    it("returns 400 when no token is present", async () => {
+      const { turnstileToken: _turnstileToken, ...body } = validBody;
+      const res = await POST(makeRequest(body));
+      expect(res.status).toBe(400);
+      expect(mockSendContactEmail).not.toHaveBeenCalled();
+    });
+
+    it("returns 400 when Cloudflare verification fails", async () => {
+      mockFetch.mockResolvedValueOnce({
+        json: async () => ({ success: false }),
+      });
+      const res = await POST(makeRequest(validBody));
+      expect(res.status).toBe(400);
+      expect(mockSendContactEmail).not.toHaveBeenCalled();
+    });
+
+    it("calls the Cloudflare siteverify endpoint with the token", async () => {
+      await POST(makeRequest(validBody));
+      expect(mockFetch).toHaveBeenCalledWith(
+        "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+        expect.objectContaining({ method: "POST" })
+      );
+      const body = mockFetch.mock.calls[0][1].body as URLSearchParams;
+      expect(body.get("response")).toBe("test-token");
     });
   });
 
