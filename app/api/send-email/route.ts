@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requestHost, verifyTurnstile } from "@/lib/turnstile";
 import { ContactForm } from "@/interfaces/ContactForm";
 import { sendContactEmail } from "@/lib/email";
 
@@ -16,24 +17,6 @@ function validate(formData: ContactForm) {
   if (!formData.message?.trim()) errors.push("Message is required");
 
   return errors;
-}
-
-async function verifyTurnstile(
-  token: string,
-  remoteip?: string | null
-): Promise<boolean> {
-  const body = new URLSearchParams({
-    secret: process.env.TURNSTILE_SECRET_KEY ?? "",
-    response: token,
-  });
-  if (remoteip) body.append("remoteip", remoteip);
-
-  const response = await fetch(
-    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-    { method: "POST", body }
-  );
-  const data = await response.json();
-  return data.success === true;
 }
 
 export async function POST(request: Request) {
@@ -57,7 +40,8 @@ export async function POST(request: Request) {
       request.headers.get("X-Forwarded-For");
     const turnstileValid = await verifyTurnstile(
       formData.turnstileToken,
-      remoteip
+      remoteip,
+      requestHost(request)
     );
     if (!turnstileValid) {
       return NextResponse.json(

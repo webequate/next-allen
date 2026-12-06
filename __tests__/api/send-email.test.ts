@@ -37,15 +37,24 @@ describe("POST /api/send-email", () => {
 
   beforeEach(() => {
     mockSendContactEmail.mockClear();
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "test-turnstile-secret");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://allenhaydenjohnson.com");
     // Stub the Cloudflare siteverify call; individual tests override as needed.
+    // Answers like Cloudflare: solved on this site for the contact action.
     mockFetch = vi.fn().mockResolvedValue({
-      json: async () => ({ success: true }),
+      ok: true,
+      json: async () => ({
+        success: true,
+        hostname: "allenhaydenjohnson.com",
+        action: "contact",
+      }),
     });
     vi.stubGlobal("fetch", mockFetch);
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   describe("honeypot", () => {
@@ -72,6 +81,7 @@ describe("POST /api/send-email", () => {
 
     it("returns 400 when Cloudflare verification fails", async () => {
       mockFetch.mockResolvedValueOnce({
+        ok: true,
         json: async () => ({ success: false }),
       });
       const res = await POST(makeRequest(validBody));
