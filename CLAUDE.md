@@ -165,6 +165,7 @@ All variables are required in production unless marked optional. Copy `.env.temp
 | `NEXT_PUBLIC_ASSET_URL` | Yes | Base URL for public assets |
 | `NEXT_PUBLIC_GTM_ID` | Yes | Google Tag Manager container ID (e.g. `GTM-XXXXXXX`) |
 | `NEXT_PUBLIC_GA_ID` | No | Google Analytics measurement ID |
+| `ADMIN_EMAIL_TO` | Yes | Where admin/operational alerts go (webequate@gmail.com on every site). Never falls back to `EMAIL_TO`; unset means no alerts |
 
 `NEXT_PUBLIC_*` variables are embedded at build time and exposed to the browser. Never put secrets in `NEXT_PUBLIC_*` variables.
 
@@ -446,6 +447,16 @@ npm run test:run       # vitest single run (CI)
 ```
 
 ---
+
+## Spam check (Turnstile) failures
+
+The Send button stays disabled until Cloudflare Turnstile returns a token. So a visitor is never silently stuck, `ContactForm`:
+
+1. Treats a Turnstile error, an unsupported browser, a script that fails to load, or no answer within 20 seconds (`BOT_CHECK_TIMEOUT_MS`) as a failure. It shows an explanation with a **Try again** button that remounts the widget.
+2. Through `hooks/useBotCheckFailureReport.ts`, POSTs the failure to `/api/bot-check-failure` (`app/api/bot-check-failure/route.ts`) once the visitor has typed something. It waits 3 seconds after typing, or sends on `pagehide`, at most once per page load. It sends the error code, name, email and honeypot, but never the message.
+3. The route emails **`ADMIN_EMAIL_TO` only** via `lib/adminEmail.ts`, with a plain-English explanation of the error code from `lib/botCheckAlert.ts` and Reply-To set to the visitor's email. It sends at most one alert per 30 minutes per server instance and counts the held-back ones. Admin messages must never go to `EMAIL_TO`/`EMAIL_CC`: on client sites those are the client.
+
+Tests: `__tests__/components/ContactFormBotCheck.test.tsx` (uses the `__tests__/mocks/react-turnstile.tsx` stub), `__tests__/api/bot-check-failure.test.ts`, `__tests__/lib/adminEmail.test.ts`.
 
 ## What to avoid
 
