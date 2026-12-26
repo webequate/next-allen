@@ -73,8 +73,7 @@ describe("POST /api/send-email", () => {
 
   describe("turnstile", () => {
     it("returns 400 when no token is present", async () => {
-      const { turnstileToken: _turnstileToken, ...body } = validBody;
-      const res = await POST(makeRequest(body));
+      const res = await POST(makeRequest({ ...validBody, turnstileToken: undefined }));
       expect(res.status).toBe(400);
       expect(mockSendContactEmail).not.toHaveBeenCalled();
     });

@@ -88,7 +88,8 @@ describe("ContactForm when the spam check fails", () => {
   });
 
   it("treats a check that never answers as failed after the timeout", async () => {
-    setupWithTimers();
+    // No shouldAdvanceTime here: real time leaking in could cross the 1ms margin below.
+    vi.useFakeTimers();
     render(<ContactForm />);
 
     await advance(BOT_CHECK_TIMEOUT_MS - 1);

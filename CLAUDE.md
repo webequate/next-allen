@@ -17,7 +17,7 @@ This is one of a family of 9 similar Next.js projects managed by Webequate. The 
 | Tailwind CSS | 3.x | PostCSS pipeline |
 | ESLint | 9 | Flat config (`eslint.config.mjs`) |
 | Prettier | 3.x | Integrated via `eslint-plugin-prettier` |
-| Nodemailer | 8 | Contact form email (Gmail SMTP) |
+| Nodemailer | 11 | Contact form email (Gmail SMTP) |
 | Deployment | Vercel | Node 24, no custom build command |
 
 ---
@@ -410,11 +410,11 @@ bash scripts/generate-video-posters.sh
 
 ## Testing
 
-**Stack:** Vitest + React Testing Library (`@testing-library/react` v16, `@testing-library/user-event` v14, `@testing-library/jest-dom` v6).
+**Stack:** Vitest + React Testing Library (`@testing-library/react` v16, `@testing-library/user-event` v14, `@testing-library/jest-dom` v8).
 
 **Config files:**
 - `vitest.config.ts` — jsdom environment, `globals: true`, `@/` alias, `@vitejs/plugin-react`
-- `vitest.setup.ts` — imports `jest-dom`, globally mocks `next/link` (→ plain `<a>`) and `next/navigation` (`usePathname` as a `vi.fn()`)
+- `vitest.setup.ts` — imports `@testing-library/jest-dom/vitest`, globally mocks `next/link` (→ plain `<a>`) and `next/navigation` (`usePathname` as a `vi.fn()`)
 
 **Test location:** `__tests__/` mirroring the source tree (`__tests__/lib/`, `__tests__/components/`).
 
@@ -485,3 +485,4 @@ The following changes were made to reach the current state from a Next.js 15 / N
 5. **Dead code removal** — deleted unused components (`Instructions.tsx`, `Layout.tsx`, `LayoutWidget.tsx`), unused state, unused variables.
 6. **tsconfig cleanup** — removed redundant include paths, removed deprecated `baseUrl`.
 7. **Node.js 24 LTS** — `.nvmrc`, `vercel.json`, `engines` all updated.
+8. **December 2026 refresh** — Next.js 16.5, React 19.3, `nodemailer` 8→11 (ships its own types; `@types/nodemailer` removed), `sharp` 0.35, Vitest 5, jsdom 31, jest-dom 8. `npm audit` clean.
