@@ -15,7 +15,7 @@ This is one of a family of 9 similar Next.js projects managed by Webequate. The 
 | React | 19 | Automatic JSX runtime (`react-jsx`) |
 | TypeScript | 5.x | strict mode, `moduleResolution: bundler` |
 | Tailwind CSS | 3.x | PostCSS pipeline |
-| ESLint | 9 | Flat config (`eslint.config.mjs`) |
+| ESLint | 10 | Flat config (`eslint.config.mjs`) |
 | Prettier | 3.x | Integrated via `eslint-plugin-prettier` |
 | Nodemailer | 11 | Contact form email (Gmail SMTP) |
 | Deployment | Vercel | Node 24, no custom build command |
@@ -121,7 +121,7 @@ next-allen/
 ├── next.config.js                          # Turbopack SVG extensions, image formats, strict mode
 ├── tsconfig.json                           # Target ES2022, react-jsx, @/* alias, bundler resolution
 ├── tailwind.config.js                      # Custom palette, dark mode: class, forms plugin
-├── eslint.config.mjs                       # ESLint v9 flat config
+├── eslint.config.mjs                       # ESLint v10 flat config
 ├── postcss.config.js                       # PostCSS for Tailwind
 ├── .prettierrc.json                        # Formatting rules
 ├── next-sitemap.config.js                  # Sitemap generator config
@@ -138,7 +138,7 @@ next-allen/
 |---|---|
 | `next.config.js` | Turbopack extensions, AVIF/WebP image formats, strict mode |
 | `tsconfig.json` | `jsx: react-jsx`, no `baseUrl`, `moduleResolution: bundler` |
-| `eslint.config.mjs` | ESLint v9 flat config with native `@typescript-eslint` rules |
+| `eslint.config.mjs` | ESLint v10 flat config with native `@typescript-eslint` rules |
 | `styles/globals.css` | `@import` first, then `@tailwind` directives |
 | `.nvmrc` | Node 24 |
 | `vercel.json` | `NODE_VERSION: 24.15.0` |
@@ -439,7 +439,7 @@ bash scripts/generate-video-posters.sh
 ```bash
 npm run dev            # dev server on port 7777 (Turbopack)
 npm run build          # production build
-npm run lint           # eslint . (ESLint v9 flat config)
+npm run lint           # eslint . (ESLint v10 flat config)
 npm run format         # prettier --write on all source files
 npm run build:sitemap  # next-sitemap + sort-sitemap.js
 npm run test           # vitest watch mode
@@ -463,7 +463,7 @@ Tests: `__tests__/components/ContactFormBotCheck.test.tsx` (uses the `__tests__/
 - Do not add a `webpack()` function to `next.config.js` — Turbopack is active.
 - Do not add `baseUrl` to `tsconfig.json` — deprecated in TS 6.0.
 - Do not use `next/head` or `next/router` — App Router uses `export const metadata` and `next/navigation`.
-- Do not use `.eslintrc.*` files — ESLint v9 reads only `eslint.config.mjs`.
+- Do not use `.eslintrc.*` files — ESLint v10 reads only `eslint.config.mjs`.
 - Do not use `next lint` in scripts — replaced by `eslint .`.
 - Do not downgrade Node below 24 — `package.json` `engines` enforces `>=24.0.0`.
 - Do not use relative imports — use the `@/` alias.
@@ -486,3 +486,4 @@ The following changes were made to reach the current state from a Next.js 15 / N
 6. **tsconfig cleanup** — removed redundant include paths, removed deprecated `baseUrl`.
 7. **Node.js 24 LTS** — `.nvmrc`, `vercel.json`, `engines` all updated.
 8. **December 2026 refresh** — Next.js 16.5, React 19.3, `nodemailer` 8→11 (ships its own types; `@types/nodemailer` removed), `sharp` 0.35, Vitest 5, jsdom 31, jest-dom 8. `npm audit` clean.
+9. **ESLint 10** — `eslint` 9→10, `@eslint/js` now an explicit devDependency; removed unused `eslint-config-next` (its bundled plugins do not support ESLint 10).
